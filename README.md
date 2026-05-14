@@ -1,8 +1,10 @@
-# team-claude-config
+# claude-config
 
-The shared Claude config for the Builders Camp team.
+Andre Albuquerque's personal Claude config.
 
-This repo holds the global rules, agents, and skills we both want Claude to use across every project, on every machine. Install it once per laptop, pull updates as we improve them.
+This repo holds the global rules, agents, and skills I want Claude to use across every project, on every machine. Install it once per laptop, pull updates as the config evolves.
+
+It's published openly in case the patterns are useful to others — fork it, lift pieces, or use it as a reference for your own setup.
 
 ---
 
@@ -11,8 +13,8 @@ This repo holds the global rules, agents, and skills we both want Claude to use 
 When you install this repo, three things end up symlinked into your `~/.claude/` directory:
 
 - **`CLAUDE.md`** — the operating system. Default behavior, planning rules, agent strategy, output discipline. Applied to every Claude Code session you run, in any repo.
-- **`agents/`** — five specialized subagents (`@pm`, `@implementer`, `@reviewer`, `@qa`, `@researcher`). Claude routes work to them based on task shape.
-- **`skills/`** — eleven slash-commands you can invoke directly (`/plan`, `/fix`, `/deploy`, etc.) for specific lifecycle moments.
+- **`agents/`** — specialized subagents (`@pm`, `@implementer`, `@reviewer`, `@qa`, `@researcher`). Claude routes work to them based on task shape.
+- **`skills/`** — slash-commands you can invoke directly (`/plan`, `/fix`, `/deploy`, etc.) for specific lifecycle moments.
 
 Because these live globally in `~/.claude/`, they apply to every project you open with Claude Code — not just one repo. Per-repo `CLAUDE.md` files (when they exist) layer *on top* of this global config.
 
@@ -21,8 +23,8 @@ Because these live globally in `~/.claude/`, they apply to every project you ope
 ## Install
 
 ```bash
-git clone git@github.com:builders-camp/team-claude-config.git ~/team-claude-config
-cd ~/team-claude-config
+git clone git@github.com:AndreAlbuquerque/claude-config.git ~/claude-config
+cd ~/claude-config
 ./install.sh
 ```
 
@@ -31,10 +33,8 @@ That's it. The installer symlinks files into `~/.claude/`, so future updates flo
 To update:
 
 ```bash
-cd ~/team-claude-config && git pull && ./install.sh
+cd ~/claude-config && git pull && ./install.sh
 ```
-
-You'll also see a Slack notification in our team channel when either of us pushes a change here, with the exact pull-and-install command.
 
 ---
 
@@ -42,10 +42,10 @@ You'll also see a Slack notification in our team channel when either of us pushe
 
 `install.sh` is non-destructive:
 
-- Existing `~/.claude/CLAUDE.md` (if it's a real file, not a symlink) gets backed up to `CLAUDE.md.bak` before we replace it with the symlink.
-- Personal skills or agents you've added to `~/.claude/skills/<name>/` or `~/.claude/agents/<name>.md` are **preserved** — the installer skips any name that already exists as a real file. To switch to the shared version, delete your local one and re-run.
+- Existing `~/.claude/CLAUDE.md` (if it's a real file, not a symlink) gets backed up to `CLAUDE.md.bak` before being replaced with the symlink.
+- Personal skills or agents already in `~/.claude/skills/<name>/` or `~/.claude/agents/<name>.md` are **preserved** — the installer skips any name that already exists as a real file. To switch to the shared version, delete the local one and re-run.
 
-So you can keep personal experiments alongside team config. They don't collide.
+So you can keep personal experiments alongside this config. They don't collide.
 
 ---
 
@@ -54,7 +54,7 @@ So you can keep personal experiments alongside team config. They don't collide.
 Two layers of config:
 
 **Global (this repo, lives at `~/.claude/`)**
-House rules, agents, and skills that apply to every project we touch.
+House rules, agents, and skills that apply to every project.
 
 **Per-repo (lives at `<repo>/.claude/` and `<repo>/CLAUDE.md`)**
 Project-specific context: tech stack, deploy process, repo-specific rules. Use `/bootstrap` (described below) to scaffold this in a fresh repo.
@@ -177,8 +177,7 @@ The full `CLAUDE.md` is the source of truth. This summary just exists so you don
    argument-hint: [<what the skill expects>]
    ```
 3. Body: short, structured. Process steps, output format, stop condition. Look at `skills/plan/SKILL.md` as the canonical minimal example.
-4. Open a PR. Slack notification will fire on merge.
-5. Either of us runs `./install.sh` to symlink the new skill into our local `~/.claude/skills/`.
+4. Run `./install.sh` to symlink the new skill into `~/.claude/skills/`.
 
 **Don't duplicate `CLAUDE.md` rules inside skills.** Skills should focus on their specific output protocol.
 
@@ -204,7 +203,7 @@ The full `CLAUDE.md` is the source of truth. This summary just exists so you don
    - **Output contract** — the structured block this agent emits
    - **Stop conditions**
 4. Update `@pm`'s routing rules if the new agent should be auto-routed to.
-5. PR + install.
+5. Run `./install.sh`.
 
 Match the structure of existing agents. Consistency across agents is what makes the system predictable.
 
@@ -225,10 +224,13 @@ Match the structure of existing agents. Consistency across agents is what makes 
 ## Troubleshooting
 
 **A skill or agent isn't being invoked.**
-Run `ls -la ~/.claude/skills/` and `ls -la ~/.claude/agents/` — should show symlinks pointing into `~/team-claude-config/`. If a name you expect isn't there, you probably have a personal version that's blocking it. Delete the personal one and re-run `./install.sh`.
+Run `ls -la ~/.claude/skills/` and `ls -la ~/.claude/agents/` — should show symlinks pointing into `~/claude-config/`. If a name you expect isn't there, you probably have a personal version that's blocking it. Delete the personal one and re-run `./install.sh`.
 
 **`CLAUDE.md` changes don't seem to apply.**
-Confirm `~/.claude/CLAUDE.md` is a symlink (`ls -la ~/.claude/CLAUDE.md`). If not, re-run `./install.sh` — it backs up the existing file and replaces with the symlink.
+Confirm `~/.claude/CLAUDE.md` is a symlink (`ls -la ~/.claude/CLAUDE.md`). If not, re-run `./install.sh` — it backs up the existing file and replaces it with the symlink.
 
-**Slack notification didn't fire after a push.**
-Check `.github/workflows/slack-notify.yml` — it runs on push to `main`. If your push went to a branch, no notification. If it went to `main`, check the Actions tab in GitHub for failures.
+---
+
+## License & use
+
+Shared as-is, no warranty. Fork freely. If you adapt something, no attribution needed — but a link back is appreciated.
