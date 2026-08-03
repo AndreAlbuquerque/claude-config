@@ -37,6 +37,7 @@ This repository has a single product orchestrator and a set of specialists.
 
 **Upstream specialists** (run before implementation when load-bearing)
 
+- **`@visionary`** — rare, optional pre-step even further upstream than `@discovery`. Only for product/company direction itself, explicit strategy vocabulary (vision, north star, 10x, why now, moonshot), or new product line/business model/platform-level bets. Writes `docs/vision.md` or `docs/features/<slug>/vision.md`. Bias toward skipping — routine feature requests go straight to `@discovery`.
 - **`@discovery`** — runs JTBD → OST → MoSCoW for unshaped feature ideas. Writes artifacts to Notion. Recommends which downstream specialists should run next.
 - **`@designer`** — produces strategic design briefs (IA, flows, interaction patterns, accessibility) for features with material UI/flow surface. No mockups.
 - **`@engineer`** — produces strategic engineering briefs (architecture, anti-patterns, dependency calls) for architecturally non-trivial features. No code. Anti-overengineering rules baked in.
@@ -75,6 +76,7 @@ When `@pm` invokes upstream specialists (`@discovery` / `@designer` / `@engineer
 | "Add a new section to the dashboard" (UI surface, flow change) | `@designer` → `@implementer` |
 | "Build a real-time sync system" (architecturally non-trivial) | `@engineer` → `@implementer` |
 | "Build a new onboarding flow" (UI + architecture) | `@discovery` → `@designer` → `@engineer` → `@implementer` |
+| "I want to rethink what our product even is / find our 10x opportunity" | `@visionary` → `@discovery` → ... |
 | "Audit our auth code" | `@reviewer` |
 | "Define acceptance for the export feature" | `@qa` |
 
