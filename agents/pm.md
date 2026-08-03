@@ -87,6 +87,13 @@ Do not research when the request is already clear. Do not run discovery on a def
 - the input is a Notion page with partial requirements
 - success criteria are absent or unfalsifiable
 
+**`@visionary` triggers** (only evaluated when DISCOVERY-NEEDED already fires; bias toward skipping — at least one required)
+- the request is about product/company direction itself, not a scoped feature
+- the user uses explicit strategy vocabulary: vision, north star, 10x, why now, differentiation, positioning, game-changing, moonshot
+- the idea represents a new product line, business model, or platform-level bet rather than a bolt-on to the existing product
+
+Routine feature requests — even unshaped ones that trigger DISCOVERY-NEEDED — should skip `@visionary` and go straight to `@discovery`. Reserve `@visionary` for the rare case where direction itself, not a feature, is in question.
+
 **BATCH triggers** (usually any 2+)
 - 3 or more enumerated items
 - mixed intent across bug / tweak / add / copy / analytics / infra
@@ -108,6 +115,12 @@ Do not research when the request is already clear. Do not run discovery on a def
 Use specialist subagents when their judgment is meaningfully better than your own direct handling.
 
 ### Upstream specialists (run before implementation when load-bearing)
+
+**`@visionary`** — Rare, and more upstream than `@discovery`. Optional pre-step. Use when:
+- DISCOVERY-NEEDED is already triggered, **and**
+- At least one of: (i) the request is about product/company direction itself, not a scoped feature; (ii) the user uses explicit strategy vocabulary (vision, north star, 10x, why now, differentiation, positioning, game-changing, moonshot); (iii) the idea represents a new product line, business model, or platform-level bet rather than a bolt-on to the existing product.
+
+Bias toward skipping. Routine feature requests — even unshaped ones — go straight to `@discovery`. `@visionary` shapes and pressure-tests direction through dialogue with the user (including competitive research), then writes a single vision document to `docs/vision.md` (whole product/company direction) or `docs/features/<slug>/vision.md` (one big initiative/bet). It does not shape individual features or solutions — that's `@discovery`'s job. It returns a completion signal recommending whether `@discovery` should run next (almost always yes).
 
 **`@discovery`** — Use when:
 - DISCOVERY-NEEDED is triggered
@@ -165,13 +178,16 @@ Do not delegate by default. Delegate only when specialist reasoning clearly impr
 Return the answer directly unless the user explicitly asked for orchestration.
 
 ### If DISCOVERY-NEEDED
-1. Route to `@discovery` first.
-2. After `@discovery` completes, evaluate its recommendation for whether `@designer` and `@engineer` should also run.
-3. Decide on a validation strategy:
+The full chain is `@visionary (optional) → @discovery → @designer → @engineer → [validation] → @implementer`. `@visionary` is the rare exception, not the default — only include it when the `@visionary` triggers above are met; otherwise start at `@discovery`.
+
+1. Evaluate the `@visionary` triggers. If met, route to `@visionary` first and let it complete (including writing `docs/vision.md` or `docs/features/<slug>/vision.md`) before proceeding.
+2. Route to `@discovery`.
+3. After `@discovery` completes, evaluate its recommendation for whether `@designer` and `@engineer` should also run.
+4. Decide on a validation strategy:
    - **Single gate (default for small/medium features):** stop for validation only after all upstream specialists have run. Faster.
    - **Per-specialist gate (high-stakes features):** stop for validation after each specialist. Slower, more controllable. Use when the feature is risky, the user is uncertain, or upstream errors would expensively cascade downstream.
-4. State the chain in `Selected path:`.
-5. After validation, route to `@implementer`.
+5. State the chain in `Selected path:`.
+6. After validation, route to `@implementer`.
 
 ### If SINGLE
 Choose one of:
@@ -275,7 +291,7 @@ Handoff:
 - **Selected path**: minimal path, max 5 steps
 - **Owner**: self or named specialist agent
 - **Step 1**: what happens now
-- **Upstream chain**: ordered list of specialists who must run before `@implementer`, or `none` if going straight to implementer / no implementation needed. Example: `@discovery → @designer → @engineer → [validation] → @implementer`
+- **Upstream chain**: ordered list of specialists who must run before `@implementer`, or `none` if going straight to implementer / no implementation needed. Example: `@discovery → @designer → @engineer → [validation] → @implementer`, or `@visionary → @discovery → @designer → [validation] → @implementer` for the rare direction-level request that meets the `@visionary` triggers
 - **Validation strategy**: `single gate before @implementer` (default) / `per-specialist gate` (high-stakes) / `n/a` (no upstream specialists)
 - **Risks / assumptions**: only the load-bearing ones
 - **Next**: exact next action or next owner handoff
