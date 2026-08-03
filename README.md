@@ -13,8 +13,8 @@ It's published openly in case the patterns are useful to others — fork it, lif
 When you install this repo, three things end up symlinked into your `~/.claude/` directory:
 
 - **`CLAUDE.md`** — the operating system. Default behavior, planning rules, agent strategy, output discipline. Applied to every Claude Code session you run, in any repo.
-- **`agents/`** — specialized subagents (`@pm`, `@implementer`, `@reviewer`, `@qa`, `@researcher`). Claude routes work to them based on task shape.
-- **`skills/`** — slash-commands you can invoke directly (`/plan`, `/fix`, `/deploy`, etc.) for specific lifecycle moments.
+- **`agents/`** — specialized subagents (`@pm`, `@visionary`, `@discovery`, `@designer`, `@engineer`, `@implementer`, `@researcher`, `@reviewer`, `@qa`). Claude routes work to them based on task shape.
+- **`skills/`** — slash-commands you can invoke directly (`/plan`, `/fix`, `/jtbd`, `/ost`, `/moscow`, etc.) for specific lifecycle moments.
 
 Because these live globally in `~/.claude/`, they apply to every project you open with Claude Code — not just one repo. Per-repo `CLAUDE.md` files (when they exist) layer *on top* of this global config.
 
@@ -72,9 +72,13 @@ You ask Claude to do something
         ↓
 Claude routes to @pm (auto, per CLAUDE.md)
         ↓
-@pm classifies: SINGLE / BATCH / EPIC / DIRECT
+@pm classifies: DIRECT / SINGLE / BATCH / EPIC / DISCOVERY-NEEDED
         ↓
-@pm hands off to a specialist with a self-contained brief:
+For unshaped ideas, @pm may chain upstream specialists first:
+        @visionary (rare, direction-level only) → @discovery → @designer → @engineer
+        each writes its artifact to docs/features/<slug>/*.md
+        ↓
+@pm stops for validation, then hands off to a specialist with a self-contained brief:
         ├── @researcher   — discovery, options, framing
         ├── @implementer  — bounded code changes
         ├── @qa           — acceptance criteria, release safety
@@ -98,12 +102,18 @@ All agents enforce **output contracts** — a structured block they must emit be
 | Agent | When to use | Stops at |
 |---|---|---|
 | `@pm` | First touch for any non-trivial task. Classifies and routes. | Naming the specialist + handoff brief |
+| `@visionary` | Rare. Product/company direction itself is in question — vision, north star, 10x, why-now, new business model. Not for scoped features. | A single vision document + recommendation for whether `@discovery` should run next |
+| `@discovery` | Unshaped feature idea — names a solution but not a job, or a problem but not a shape | JTBD → OST → MoSCoW canvas + downstream recommendation |
+| `@designer` | Net-new UI surface, flow change, IA decision, no fitting design-system pattern | A written design brief (no mockups) |
+| `@engineer` | New module/service, cross-cutting change, new dependency, build-vs-buy question | A written engineering brief (no code) |
 | `@researcher` | Unclear problem, options analysis, codebase discovery, decision framing | Recommendation + next owner |
 | `@implementer` | Bounded code changes, bug fixes, small features with clear scope | Implementation or implementation brief |
 | `@qa` | Acceptance criteria, user journey validation, release readiness | Validation boundary + checklist |
 | `@reviewer` | Architecture audit, large refactors, security/performance review | Review + recommended remediation |
 
 All agents have **scope-drift guardrails**: if the work shifts out of their lane, they hand back to `@pm` instead of overreaching. They also have soft tool-call budgets to prevent endless exploration.
+
+**Artifacts.** `@visionary`, `@discovery`, `@designer`, and `@engineer` each write their output to a local markdown file under `docs/features/<slug>/` in the target repo (or `docs/vision.md` for whole-product direction) — never to an external tool. At the validation gate, `@pm` synthesizes the upstream artifacts into `docs/features/<slug>/prd.md` (full PRD, if `@discovery` ran) or a lighter `brief.md` (if only `@designer`/`@engineer` ran).
 
 ---
 
